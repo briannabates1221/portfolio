@@ -1,0 +1,2436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Enderby Gas — AI Operations Portfolio · Industrial Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script type="application/json" id="speaker-notes">
+[
+  "Hi — I'm Brianna Bates. Over the past month I've been running an AI Operations engagement with Enderby Gas, an 80-year-old propane distributor in North Texas. What I want to walk you through today is how I diagnosed a legacy operations problem, designed three connected workstreams to solve it, and what that says about how I think about AI-enabled operations work. Quick note up front: all numbers in this deck are industry benchmarks or simulated. No proprietary records were used — this engagement was conducted with permission specifically as a portfolio build.",
+
+  "A bit of context on the client. Enderby Gas is a propane distributor based in Gainesville, Texas, serving roughly twenty thousand customers across North Texas and Southern Oklahoma. About seven million in annual revenue, eighty years in business, family-owned, lean team of fewer than twenty-five employees. They already run on Cargas Energy ERP, MyFuelPortal, and IoT tank monitors. So this isn't a greenfield digital transformation — it's a legacy enterprise that needs to modernize without disrupting the trust and relationships that built it. I structured the engagement as three workstreams mapped to the customer lifecycle: Acquire, Retain, and Service.",
+
+  "The business problem cuts across the entire lifecycle. On the Acquire side, customer onboarding is phone-based, with two to four week delays between inquiry and install, and zero visibility for the customer in between. On the Retain side, decades of operational know-how live in the heads of two or three long-tenured employees who are approaching retirement — that's a real continuity risk. And on the Service side, after-hours calls roll to voicemail, dispatchers field sixty calls a day asking 'where's my driver,' and there's no structured triage for no-heat emergencies. Each of these is a tangible failure point with a clear cost.",
+
+  "My proposed solution is a three-pillar framework that maps one workstream to each stage of the lifecycle. Acquire: a zero-touch onboarding pipeline using Tally, Make.com, and Google Workspace. Retain: an institutional knowledge hub built on NotebookLM and Gemini Gems, anchored by eight standardized SOPs. Service: a strategic spec for a 24/7 AI receptionist with safety-first call routing. The point of doing all three is to show that AI Ops isn't a single tool drop — it's a coordinated layer that sits across the existing business.",
+
+  "Here's the workflow for Project One — the customer onboarding redesign. Customer submits a ten-field Tally form. Make.com receives the webhook and does three things in parallel: writes a row to the Google Sheets onboarding pipeline, drafts a Gmail confirmation to the customer pulling their name and details, and creates a Google Calendar event for the install window. End to end, what used to take two to four weeks now takes about two seconds of system time, with zero manual data entry. Staff still review and send the draft email — the human stays in the loop where it matters.",
+
+  "This is the Knowledge Hub — Project Two. On the left you can see the ecosystem infographic showing how the eight SOPs feed into NotebookLM and a Gemini Gem with a dispatcher persona. On the right are live screenshots showing the AI answering real operational questions — like how to handle a will-call order intake, or the full seven-phase will-call lifecycle. The point is that a new hire on day one can ask a question in natural language and get a source-cited answer in seconds, instead of pulling a senior employee off their work for fifteen minutes.",
+
+  "Project Three is the AI Receptionist pilot specification. This is a strategic deliverable — not a live build, but a pilot-ready spec. On the right is the full architecture diagram: input channels at the top, NLU and decision engine in the core, integrations and escalation at the bottom. On the left you can see the safety-first overlay and the four-lane call routing logic. The critical design decision is the hard-coded safety bypass — gas-odor calls skip the AI entirely and route to the on-call technician. Billing and delivery queries are resolved by AI. No-heat emergencies go to a triage queue. Nothing about this is 'set it and forget it' — every lane has a human backstop.",
+
+  "Here's the stack. Tally for intake. Google Sheets as the source of truth — every operations team can read it. Make.com as the orchestration engine — visual, scalable, zero-code. Gmail and Calendar for external comms and scheduling. NotebookLM as the AI-powered knowledge engine for SOPs. Gemini Gems for the dispatcher persona. Google Docs for SOP authoring. Loom for the walkthrough video. The deliberate choice here is the entire stack is either free-tier or low-cost. Enderby has no IT department — anything I built needs to be maintainable by a non-technical operator.",
+
+  "On business impact: every number here is a projection based on the system design and industry benchmarks — not a measured result. Onboarding time goes from two-to-four weeks down to seconds of system time. CSR bandwidth recovered from status-check calls. Faster new-hire ramp because knowledge is searchable instead of tribal. Reduced after-hours risk through structured triage. The disclaimer is on the slide and on every deliverable: no proprietary records were used.",
+
+  "The implementation roadmap is phased. Phase one is the onboarding pipeline — that's already a working build. Phase two is rolling out the SOP library and NotebookLM hub to the operations team and training on it. Phase three is a two-week AI receptionist pilot with the success metrics on the previous slide. Phase four is broader expansion: additional automations on the back of the same Make.com layer, more SOPs, and potentially extending the receptionist to web chat and SMS.",
+
+  "What this engagement actually demonstrates for a hiring manager: I can run a discovery process on a legacy business, identify the highest-leverage automation opportunities, and ship working systems — not just slides. I can integrate AI tools into existing workflows without ripping out what's working. I can produce documentation that an operator can actually use. And I can communicate the work in three different registers — technical spec, hiring-manager summary, and portfolio narrative — depending on the audience.",
+
+  "That's the engagement. I'm Brianna Bates — an Operations Professional focused on AI Operations and Enablement for Seed through Series B startups. My background is pattern recognition and operational management, and the through-line of my work is building systems that bridge legacy business stability with modern technological efficiency. If you want to dig deeper into any of the three workstreams, the full portfolio folder has everything — case studies, SOPs, diagrams, the live Make.com build. Happy to walk through any of it. Thank you."
+]
+</script>
+
+<style>
+  :root {
+    --ink: #0A2A43;
+    --ink-2: #0E3355;
+    --ink-3: #133D66;
+    --cream: #F5F5F5;
+    --cream-2: #EAEAEA;
+    --paper: #F5F5F5;
+    --muted: #6E7A86;
+    --muted-2: #6E7A86;
+    --line: rgba(245, 245, 245, 0.12);
+    --line-dark: rgba(10, 42, 67, 0.12);
+    --amber: #F26B1D;
+    --amber-soft: #F2C94C;
+    --cyan: #22D3EE;
+    --green: #2ECC71;
+    --rose: #E74C3C;
+    --plum: #A78BFA;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #000;
+    font-family: 'Manrope', -apple-system, system-ui, sans-serif;
+    color: var(--cream);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+  deck-stage > section {
+    width: 1920px;
+    height: 1080px;
+    position: relative;
+    overflow: hidden;
+    font-family: 'Manrope', sans-serif;
+  }
+  .display { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
+  .mono { font-family: 'JetBrains Mono', monospace; letter-spacing: 0; }
+
+  /* ---------- shared slide chrome ---------- */
+  .slide-dark {
+    background: var(--ink);
+    color: var(--cream);
+  }
+  .slide-cream {
+    background: var(--cream);
+    color: var(--ink);
+  }
+  .slide-paper {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(245, 245, 245, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245, 245, 245, 0.035) 1px, transparent 1px),
+      linear-gradient(45deg, rgba(242, 107, 29, 0.015) 1px, transparent 1px);
+    background-size: 80px 80px, 80px 80px, 120px 120px;
+    pointer-events: none;
+  }
+  .grid-bg-light {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(10, 42, 67, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(10, 42, 67, 0.04) 1px, transparent 1px),
+      linear-gradient(45deg, rgba(242, 107, 29, 0.012) 1px, transparent 1px);
+    background-size: 80px 80px, 80px 80px, 120px 120px;
+    pointer-events: none;
+  }
+  .frame {
+    position: absolute;
+    inset: 70px 120px 110px;
+    display: flex;
+    flex-direction: column;
+  }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+  .eyebrow-muted {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+  }
+  .slide-num {
+    position: absolute;
+    bottom: 56px;
+    right: 120px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    color: rgba(245, 245, 245, 0.4);
+    letter-spacing: 0.1em;
+  }
+  .slide-num.dark { color: rgba(10, 42, 67, 0.4); }
+  .footer-mark {
+    position: absolute;
+    bottom: 56px;
+    left: 120px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    color: rgba(245, 245, 245, 0.5);
+    letter-spacing: 0.08em;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .footer-mark.dark { color: rgba(10, 42, 67, 0.55); }
+  .footer-mark .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--amber);
+  }
+  .disclaimer {
+    position: absolute;
+    bottom: 30px;
+    left: 120px;
+    right: 120px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: rgba(245, 245, 245, 0.32);
+    letter-spacing: 0.04em;
+    text-align: center;
+  }
+  .disclaimer.dark { color: rgba(10, 42, 67, 0.45); }
+
+  /* =================================================================
+     SLIDE 1 — TITLE
+     ================================================================= */
+  .s1 {
+    background: var(--ink);
+    position: relative;
+  }
+  .s1 .grid-bg { opacity: 1; }
+  .s1::before {
+    content: "";
+    position: absolute;
+    top: -200px;
+    right: -200px;
+    width: 900px;
+    height: 900px;
+    background: radial-gradient(circle, rgba(242, 107, 29, 0.22) 0%, rgba(242, 107, 29, 0) 55%);
+    pointer-events: none;
+  }
+  .s1::after {
+    content: "";
+    position: absolute;
+    bottom: -250px;
+    left: -150px;
+    width: 700px;
+    height: 700px;
+    background: radial-gradient(circle, rgba(242, 201, 76, 0.12) 0%, rgba(242, 201, 76, 0) 55%);
+    pointer-events: none;
+  }
+  .s1-top {
+    position: absolute;
+    top: 80px;
+    left: 120px;
+    right: 120px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .s1-mark {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .s1-mark-glyph {
+    width: 56px;
+    height: 56px;
+    border: 2px solid var(--amber);
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+  .s1-mark-glyph::before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    background: var(--amber);
+    border-radius: 50%;
+    box-shadow: 0 0 24px var(--amber);
+  }
+  .s1-mark-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    letter-spacing: 0.14em;
+    color: var(--cream);
+  }
+  .s1-mark-text .sub { color: var(--muted); display: block; font-size: 12px; margin-top: 2px; letter-spacing: 0.18em; }
+  .s1-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--muted);
+    text-align: right;
+    letter-spacing: 0.1em;
+    line-height: 1.8;
+  }
+  .s1-meta .label { color: rgba(245, 245, 245, 0.35); text-transform: uppercase; font-size: 11px; }
+  .s1-center {
+    position: absolute;
+    top: 320px;
+    left: 120px;
+    right: 120px;
+  }
+  .s1-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    color: var(--amber);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 36px;
+  }
+  .s1-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 124px;
+    font-weight: 500;
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    color: var(--cream);
+    margin: 0;
+  }
+  .s1-title em {
+    font-style: normal;
+    color: var(--amber);
+    font-weight: 500;
+  }
+  .s1-sub {
+    margin-top: 44px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.4;
+    max-width: 1200px;
+  }
+  .s1-bottom {
+    position: absolute;
+    bottom: 80px;
+    left: 120px;
+    right: 120px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .s1-author {
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .s1-author .name {
+    font-size: 36px;
+    font-weight: 500;
+    color: var(--cream);
+    letter-spacing: -0.02em;
+  }
+  .s1-author .role {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    color: var(--amber);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+  .s1-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: right;
+    letter-spacing: 0.1em;
+    line-height: 1.7;
+  }
+
+  /* =================================================================
+     SLIDE 2 — PROJECT OVERVIEW
+     ================================================================= */
+  .s2 .frame { gap: 32px; }
+  .s2-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 54px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin: 12px 0 0;
+    max-width: 1300px;
+  }
+  .s2-title em { font-style: normal; color: var(--amber); }
+  .s2-body { display: grid; grid-template-columns: 340px 1fr; gap: 50px; flex: 1; min-height: 0; }
+  .s2-snapshot {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 28px 28px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .s2-snapshot::before {
+    content: "";
+    position: absolute;
+    top: 0; right: 0;
+    width: 6px;
+    height: 60px;
+    background: var(--amber);
+  }
+  .s2-snap-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    color: var(--amber);
+    text-transform: uppercase;
+  }
+  .s2-snap-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 30px;
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-top: 2px;
+  }
+  .s2-snap-tagline {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-top: -4px;
+  }
+  .s2-snap-divider { height: 1px; background: var(--line); margin: 8px 0 4px; }
+  .s2-snap-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+  }
+  .s2-snap-row:last-child { border-bottom: none; }
+  .s2-snap-row .k { color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; font-size: 12px; }
+  .s2-snap-row .v { color: var(--cream); font-weight: 500; font-size: 15px; font-family: 'Manrope', sans-serif; }
+  .s2-snap-row .v.accent { color: var(--amber); }
+
+  .s2-pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    min-height: 0;
+  }
+  .pillar {
+    background: var(--paper);
+    border: 1px solid var(--line-dark);
+    padding: 28px 24px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+  }
+  .pillar-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    color: var(--muted-2);
+  }
+  .pillar-stage {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 6px 10px;
+    border-radius: 3px;
+    align-self: flex-start;
+    margin-top: -4px;
+  }
+  .pillar-stage.acquire { background: rgba(242, 107, 29, 0.12); color: #C24500; }
+  .pillar-stage.retain  { background: rgba(34, 211, 238, 0.12); color: #0E7490; }
+  .pillar-stage.service { background: rgba(167, 139, 250, 0.14); color: #6D28D9; }
+  .pillar-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .pillar-desc {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--muted-2);
+    flex: 1;
+  }
+  .pillar-tools {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--ink);
+    padding-top: 16px;
+    border-top: 1px solid var(--line-dark);
+    line-height: 1.6;
+  }
+
+  /* =================================================================
+     SLIDE 3 — BUSINESS PROBLEM
+     ================================================================= */
+  .s3 .frame { gap: 48px; }
+  .s3-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 60px;
+  }
+  .s3-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 78px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--cream);
+    margin: 24px 0 0;
+  }
+  .s3-title em { font-style: normal; color: var(--rose); }
+  .s3-lede {
+    font-size: 22px;
+    color: var(--muted);
+    line-height: 1.5;
+    max-width: 480px;
+    font-weight: 300;
+  }
+  .s3-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    flex: 1;
+    min-height: 0;
+  }
+  .problem-card {
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 36px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .problem-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px;
+    height: 60px;
+    background: var(--rose);
+  }
+  .problem-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .problem-stage {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+  .problem-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+  .problem-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--cream);
+  }
+  .problem-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .problem-list li {
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--cream);
+    padding-left: 22px;
+    position: relative;
+  }
+  .problem-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 8px;
+    height: 1px;
+    background: var(--amber);
+  }
+  .problem-quote {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-style: italic;
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .problem-quote .who {
+    font-style: normal;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted-2);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: block;
+    margin-top: 8px;
+  }
+
+  /* =================================================================
+     SLIDE 4 — PROPOSED SOLUTION
+     ================================================================= */
+  .s4 .frame { gap: 44px; }
+  .s4-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 78px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin: 24px 0 0;
+    max-width: 1400px;
+  }
+  .s4-title em { font-style: normal; color: var(--amber); }
+  .s4-lede { font-size: 22px; color: var(--muted-2); line-height: 1.5; max-width: 900px; font-weight: 300; }
+  .s4-system {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 60px;
+    align-items: stretch;
+  }
+  .s4-lifecycle {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 40px 36px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    position: relative;
+  }
+  .lc-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--amber);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .lc-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 30px;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .lc-stages { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; }
+  .lc-stage { display: flex; align-items: center; gap: 14px; font-family: 'JetBrains Mono', monospace; font-size: 14px; letter-spacing: 0.08em; }
+  .lc-stage .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .lc-stage.a .dot { background: var(--amber); }
+  .lc-stage.r .dot { background: var(--cyan); }
+  .lc-stage.s .dot { background: var(--plum); }
+  .lc-stage .stage { color: var(--cream); text-transform: uppercase; min-width: 80px; }
+  .lc-stage .arrow { color: var(--muted-2); font-family: 'JetBrains Mono', monospace; }
+  .lc-stage .what { color: var(--muted); font-family: 'Manrope', sans-serif; font-size: 13px; letter-spacing: 0; }
+
+  .s4-solutions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .sol {
+    background: var(--paper);
+    border: 1px solid var(--line-dark);
+    padding: 32px 28px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+  }
+  .sol-mark {
+    width: 44px; height: 44px; border-radius: 4px;
+    display: grid; place-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  .sol.a .sol-mark { background: var(--amber); color: white; }
+  .sol.r .sol-mark { background: var(--cyan); color: var(--ink); }
+  .sol.s .sol-mark { background: var(--plum); color: white; }
+  .sol-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .sol-desc { font-size: 15px; line-height: 1.5; color: var(--muted-2); flex: 1; }
+  .sol-stack { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink); padding-top: 14px; border-top: 1px solid var(--line-dark); line-height: 1.7; }
+  .sol-stack .label { color: var(--muted-2); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; display: block; margin-bottom: 6px; }
+
+  /* =================================================================
+     SLIDE 5 — WORKFLOW
+     ================================================================= */
+  .s5 .frame { gap: 32px; }
+  .s5-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 60px; }
+  .s5-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 72px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--cream);
+    margin: 16px 0 0;
+  }
+  .s5-title em { font-style: normal; color: var(--amber); }
+  .s5-runlabel {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.7;
+    letter-spacing: 0.08em;
+  }
+  .s5-runlabel .k { color: rgba(245, 245, 245, 0.35); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; }
+  .s5-runlabel .v { color: var(--cream); font-size: 16px; }
+  .s5-runlabel .v.amber { color: var(--amber); font-size: 24px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; letter-spacing: -0.02em; }
+  .s5-flow {
+    flex: 1;
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 60px 50px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    position: relative;
+  }
+  .flow-layer {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 32px;
+    align-items: center;
+  }
+  .flow-layer-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--amber);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    border-left: 2px solid var(--amber);
+    padding-left: 14px;
+    line-height: 1.4;
+  }
+  .flow-layer-label .sub { color: var(--muted); display: block; font-size: 10px; letter-spacing: 0.18em; margin-top: 4px; font-weight: 400; }
+  .flow-nodes {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .flow-node {
+    background: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    position: relative;
+  }
+  .flow-node .tool {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--amber);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .flow-node .action {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--cream);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .flow-node .detail {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0;
+  }
+  .flow-arrow {
+    color: var(--amber);
+    font-size: 22px;
+    font-family: 'JetBrains Mono', monospace;
+    flex-shrink: 0;
+  }
+  .flow-branch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    flex: 1;
+  }
+  .flow-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .flow-stat {
+    padding: 0 24px;
+    border-right: 1px solid var(--line);
+  }
+  .flow-stat:last-child { border-right: none; }
+  .flow-stat:first-child { padding-left: 0; }
+  .flow-stat .num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 38px;
+    font-weight: 600;
+    color: var(--amber);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .flow-stat .num .unit { font-size: 18px; color: var(--cream); margin-left: 6px; font-weight: 400; }
+  .flow-stat .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+
+  /* =================================================================
+     SLIDE 06 — P2: KNOWLEDGE HUB
+     ================================================================= */
+  .sp2 .frame { gap: 24px; }
+  .sp2-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 54px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--cream);
+    margin: 8px 0 0;
+  }
+  .sp2-title em { font-style: normal; color: var(--cyan); }
+  .sp2-body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 52% 1fr;
+    gap: 28px;
+  }
+  .sp2-hero {
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    min-height: 0;
+  }
+  .sp2-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+  .sp2-right {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 0;
+  }
+  .sp2-desc {
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--cream);
+    font-weight: 300;
+  }
+  .sp2-desc strong { color: var(--cyan); font-weight: 500; }
+  .sp2-images {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .sp2-img-card {
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .sp2-img-card img {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+  .sp2-img-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--cream);
+    letter-spacing: 0.06em;
+    padding: 8px 10px;
+    background: var(--ink-2);
+    border-top: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+  .sp2-img-label .tag {
+    color: var(--cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 9px;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* =================================================================
+     SLIDE 07 — P3: AI RECEPTIONIST
+     ================================================================= */
+  .sp3 .frame { gap: 24px; }
+  .sp3-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 54px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin: 8px 0 0;
+  }
+  .sp3-title em { font-style: normal; color: var(--plum); }
+  .sp3-body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 52%;
+    gap: 28px;
+  }
+  .sp3-left {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 0;
+  }
+  .sp3-desc {
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--muted-2);
+    font-weight: 300;
+  }
+  .sp3-desc strong { color: var(--plum); font-weight: 500; }
+  .sp3-images {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .sp3-img-card {
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--line-dark);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .sp3-img-card img {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+  .sp3-img-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink);
+    letter-spacing: 0.06em;
+    padding: 8px 10px;
+    background: rgba(10, 42, 67, 0.04);
+    border-top: 1px solid var(--line-dark);
+    flex-shrink: 0;
+  }
+  .sp3-img-label .tag {
+    color: var(--plum);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 9px;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .sp3-hero {
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--line-dark);
+    min-height: 0;
+  }
+  .sp3-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+
+  /* =================================================================
+     SLIDE 7 — TOOLS    letter-spacing: 0.05em;
+  }
+
+  /* =================================================================
+     SLIDE 7 — TOOLS / TECH STACK
+     ================================================================= */
+  .s7 .frame { gap: 24px; }
+  .s7-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 60px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--cream);
+    margin: 12px 0 0;
+  }
+  .s7-title em { font-style: normal; color: var(--amber); }
+  .s7-lede { font-size: 18px; color: var(--muted); line-height: 1.5; max-width: 1100px; font-weight: 300; }
+  .stack {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .stack-layer {
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 18px 28px;
+    display: grid;
+    grid-template-columns: 200px 1fr 180px;
+    align-items: center;
+    gap: 28px;
+    flex: 1;
+    min-height: 0;
+  }
+  .stack-layer .layer-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--amber);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+  .stack-layer .layer-name .num { color: rgba(245, 245, 245, 0.35); display: block; font-size: 11px; }
+  .stack-tools { display: flex; gap: 14px; flex-wrap: wrap; }
+  .stack-tool {
+    background: var(--ink);
+    border: 1px solid var(--line);
+    padding: 10px 18px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 130px;
+  }
+  .stack-tool .name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--cream);
+    letter-spacing: -0.01em;
+  }
+  .stack-tool .role { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 0.08em; }
+  .stack-cost {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--cream);
+    text-align: right;
+    line-height: 1.5;
+    letter-spacing: 0.05em;
+  }
+  .stack-cost .v { color: var(--green); font-weight: 600; }
+
+  /* =================================================================
+     SLIDE 8 — IMPACT
+     ================================================================= */
+  .s8 .frame { gap: 26px; }
+  .s8-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 60px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin: 12px 0 0;
+  }
+  .s8-title em { font-style: normal; color: var(--amber); }
+  .s8-disclaimer {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted-2);
+    letter-spacing: 0.05em;
+    padding: 8px 14px;
+    background: rgba(242, 107, 29, 0.1);
+    border-left: 3px solid var(--amber);
+    align-self: flex-start;
+  }
+  .s8-metrics {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .metric {
+    background: var(--paper);
+    border: 1px solid var(--line-dark);
+    padding: 20px 22px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .metric-stage {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 3px;
+    align-self: flex-start;
+  }
+  .metric-stage.a { background: rgba(242, 107, 29, 0.12); color: #92400E; }
+  .metric-stage.r { background: rgba(34, 211, 238, 0.12); color: #0E7490; }
+  .metric-stage.s { background: rgba(167, 139, 250, 0.18); color: #6D28D9; }
+  .metric-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 44px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin-top: 2px;
+  }
+  .metric-value .unit { font-size: 18px; color: var(--muted-2); font-weight: 400; margin-left: 6px; }
+  .metric-value .arrow { color: var(--amber); margin: 0 6px; font-size: 24px; }
+  .metric-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .metric-desc {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--muted-2);
+    flex: 1;
+  }
+  .metric-source {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted-2);
+    letter-spacing: 0.08em;
+    padding-top: 10px;
+    border-top: 1px solid var(--line-dark);
+  }
+
+  /* =================================================================
+     SLIDE 9 — ROADMAP
+     ================================================================= */
+  .s9 .frame { gap: 40px; }
+  .s9-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 78px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--cream);
+    margin: 24px 0 0;
+  }
+  .s9-title em { font-style: normal; color: var(--amber); }
+  .s9-lede { font-size: 22px; color: var(--muted); line-height: 1.5; max-width: 1100px; font-weight: 300; }
+  .roadmap {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+    position: relative;
+  }
+  .roadmap::before {
+    content: "";
+    position: absolute;
+    top: 65px;
+    left: 28px;
+    right: 28px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--green) 0%, var(--amber) 50%, var(--cyan) 100%);
+    opacity: 0.6;
+  }
+  .phase {
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    padding: 32px 28px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+  }
+  .phase-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--ink-2);
+    border: 3px solid var(--amber);
+    position: absolute;
+    top: 56px;
+    left: 28px;
+  }
+  .phase.live .phase-dot { background: var(--green); border-color: var(--green); }
+  .phase.next .phase-dot { background: var(--amber); border-color: var(--amber); }
+  .phase.future .phase-dot { background: var(--ink-2); border-color: var(--muted-2); }
+  .phase-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .phase-window {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--amber);
+    letter-spacing: 0.1em;
+    margin-top: 14px;
+  }
+  .phase-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--cream);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    margin-top: 6px;
+  }
+  .phase-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 3px;
+    align-self: flex-start;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .phase.live .phase-status { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+  .phase.next .phase-status { background: rgba(242, 107, 29, 0.15); color: var(--amber); }
+  .phase.future .phase-status { background: rgba(122, 138, 163, 0.15); color: var(--muted); }
+  .phase-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .phase-list li {
+    font-size: 14px;
+    color: var(--cream);
+    line-height: 1.45;
+    padding-left: 18px;
+    position: relative;
+  }
+  .phase-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 8px;
+    height: 1px;
+    background: var(--muted);
+  }
+
+  /* =================================================================
+     SLIDE 11 — PORTFOLIO VALUE
+     ================================================================= */
+  .s10 .frame { gap: 28px; }
+  .s10-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 60px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin: 12px 0 0;
+    max-width: 1400px;
+  }
+  .s10-title em { font-style: normal; color: var(--amber); }
+  .s10-skills {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .skill {
+    background: var(--paper);
+    border: 1px solid var(--line-dark);
+    padding: 20px 26px;
+    border-radius: 4px;
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 18px;
+    align-items: center;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .skill-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 44px;
+    font-weight: 600;
+    color: var(--amber);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .skill-body { display: flex; flex-direction: column; gap: 6px; }
+  .skill-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+  .skill-desc {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--muted-2);
+  }
+
+
+
+  /* Industrial geometric accents */
+  .s1::after {
+    content: "";
+    position: absolute;
+    bottom: -250px;
+    left: -150px;
+    width: 700px;
+    height: 700px;
+    background: radial-gradient(circle, rgba(242, 201, 76, 0.12) 0%, rgba(242, 201, 76, 0) 55%);
+    pointer-events: none;
+  }
+
+  /* Subtle diagonal accent stripe on dark slides */
+  .slide-dark::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 6px;
+    height: 100%;
+    background: linear-gradient(180deg, var(--amber) 0%, rgba(242, 107, 29, 0) 60%);
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  /* Corner bracket on light slides */
+  .slide-paper::after {
+    content: "";
+    position: absolute;
+    bottom: 40px;
+    right: 40px;
+    width: 60px;
+    height: 60px;
+    border-right: 2px solid rgba(242, 107, 29, 0.15);
+    border-bottom: 2px solid rgba(242, 107, 29, 0.15);
+    pointer-events: none;
+  }
+  .slide-paper::before {
+    content: "";
+    position: absolute;
+    top: 40px;
+    left: 40px;
+    width: 60px;
+    height: 60px;
+    border-left: 2px solid rgba(10, 42, 67, 0.08);
+    border-top: 2px solid rgba(10, 42, 67, 0.08);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* =================================================================
+     ANIMATIONS — text & cards slide into each slide
+     ================================================================= */
+  @keyframes slideUpIn {
+    from { opacity: 0; transform: translateY(36px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideLeftIn {
+    from { opacity: 0; transform: translateX(-32px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes slideRightIn {
+    from { opacity: 0; transform: translateX(32px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.94); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  /* Eyebrows / corner labels — slide in from left */
+  deck-stage > [data-deck-active] .eyebrow,
+  deck-stage > [data-deck-active] .eyebrow-muted,
+  deck-stage > [data-deck-active] .s1-eyebrow,
+  deck-stage > [data-deck-active] .s12-eyebrow {
+    animation: slideLeftIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Mark / top-right meta */
+  deck-stage > [data-deck-active] .s1-top,
+  deck-stage > [data-deck-active] .s5-runlabel,
+  deck-stage > [data-deck-active] .s8-disclaimer {
+    animation: fadeIn 0.7s 0.2s ease-out both;
+  }
+
+  /* Hero titles — slide up with smooth ease */
+  deck-stage > [data-deck-active] .s1-title,
+  deck-stage > [data-deck-active] .s2-title,
+  deck-stage > [data-deck-active] .s3-title,
+  deck-stage > [data-deck-active] .s4-title,
+  deck-stage > [data-deck-active] .s5-title,
+  deck-stage > [data-deck-active] .s6-title,
+  deck-stage > [data-deck-active] .s7-title,
+  deck-stage > [data-deck-active] .s8-title,
+  deck-stage > [data-deck-active] .s9-title,
+  deck-stage > [data-deck-active] .s10-title,
+  deck-stage > [data-deck-active] .sp2-title,
+  deck-stage > [data-deck-active] .sp3-title,
+  deck-stage > [data-deck-active] .s12-thanks {
+    animation: slideUpIn 0.85s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Lede / supporting copy */
+  deck-stage > [data-deck-active] .s1-sub,
+  deck-stage > [data-deck-active] .s3-lede,
+  deck-stage > [data-deck-active] .s4-lede,
+  deck-stage > [data-deck-active] .s7-lede,
+  deck-stage > [data-deck-active] .s9-lede,
+  deck-stage > [data-deck-active] .sp2-desc,
+  deck-stage > [data-deck-active] .sp3-desc,
+  deck-stage > [data-deck-active] .s12-sub {
+    animation: slideUpIn 0.7s 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Bottom title-slide blocks */
+  deck-stage > [data-deck-active] .s1-bottom {
+    animation: slideUpIn 0.7s 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  deck-stage > [data-deck-active] .s12-footer {
+    animation: slideUpIn 0.7s 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Snapshot sidebar (slide 2) — slide in from left */
+  deck-stage > [data-deck-active] .s2-snapshot {
+    animation: slideLeftIn 0.7s 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Lifecycle map (slide 4) */
+  deck-stage > [data-deck-active] .s4-lifecycle {
+    animation: slideLeftIn 0.7s 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Workflow flow chrome */
+  deck-stage > [data-deck-active] .sp2-hero,
+  deck-stage > [data-deck-active] .sp3-hero,
+  deck-stage > [data-deck-active] .s5-flow {
+    animation: scaleIn 0.7s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  deck-stage > [data-deck-active] .s5-flow .flow-layer {
+    animation: slideUpIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  deck-stage > [data-deck-active] .s5-flow .flow-layer:nth-child(1) { animation-delay: 0.45s; }
+  deck-stage > [data-deck-active] .s5-flow .flow-layer:nth-child(2) { animation-delay: 0.6s; }
+  deck-stage > [data-deck-active] .s5-flow .flow-layer:nth-child(3) { animation-delay: 0.75s; }
+  deck-stage > [data-deck-active] .s5-flow .flow-stats {
+    animation: slideUpIn 0.6s 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Cards — staggered slide up */
+  deck-stage > [data-deck-active] .pillar,
+  deck-stage > [data-deck-active] .problem-card,
+  deck-stage > [data-deck-active] .sol,
+  deck-stage > [data-deck-active] .deliv,
+  deck-stage > [data-deck-active] .stack-layer,
+  deck-stage > [data-deck-active] .metric,
+  deck-stage > [data-deck-active] .phase,
+  deck-stage > [data-deck-active] .skill,
+  deck-stage > [data-deck-active] .sp2-hero,
+  deck-stage > [data-deck-active] .sp3-hero,
+  deck-stage > [data-deck-active] .sp2-img-card,
+  deck-stage > [data-deck-active] .sp3-img-card {
+    animation: slideUpIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Stagger up to 12 children */
+  deck-stage > [data-deck-active] .pillar:nth-child(1),
+  deck-stage > [data-deck-active] .problem-card:nth-child(1),
+  deck-stage > [data-deck-active] .sol:nth-child(1),
+  deck-stage > [data-deck-active] .deliv:nth-child(1),
+  deck-stage > [data-deck-active] .stack-layer:nth-child(1),
+  deck-stage > [data-deck-active] .metric:nth-child(1),
+  deck-stage > [data-deck-active] .phase:nth-child(1),
+  deck-stage > [data-deck-active] .skill:nth-child(1),
+  deck-stage > [data-deck-active] .sp2-img-card:nth-child(1),
+  deck-stage > [data-deck-active] .sp3-img-card:nth-child(1) { animation-delay: 0.4s; }
+
+  deck-stage > [data-deck-active] .pillar:nth-child(2),
+  deck-stage > [data-deck-active] .problem-card:nth-child(2),
+  deck-stage > [data-deck-active] .sol:nth-child(2),
+  deck-stage > [data-deck-active] .deliv:nth-child(2),
+  deck-stage > [data-deck-active] .stack-layer:nth-child(2),
+  deck-stage > [data-deck-active] .metric:nth-child(2),
+  deck-stage > [data-deck-active] .phase:nth-child(2),
+  deck-stage > [data-deck-active] .skill:nth-child(2),
+  deck-stage > [data-deck-active] .sp2-img-card:nth-child(2),
+  deck-stage > [data-deck-active] .sp3-img-card:nth-child(2) { animation-delay: 0.48s; }
+
+  deck-stage > [data-deck-active] .pillar:nth-child(3),
+  deck-stage > [data-deck-active] .problem-card:nth-child(3),
+  deck-stage > [data-deck-active] .sol:nth-child(3),
+  deck-stage > [data-deck-active] .deliv:nth-child(3),
+  deck-stage > [data-deck-active] .stack-layer:nth-child(3),
+  deck-stage > [data-deck-active] .metric:nth-child(3),
+  deck-stage > [data-deck-active] .phase:nth-child(3),
+  deck-stage > [data-deck-active] .skill:nth-child(3),
+  deck-stage > [data-deck-active] .visual:nth-child(3) { animation-delay: 0.56s; }
+
+  deck-stage > [data-deck-active] .deliv:nth-child(4),
+  deck-stage > [data-deck-active] .stack-layer:nth-child(4),
+  deck-stage > [data-deck-active] .metric:nth-child(4),
+  deck-stage > [data-deck-active] .phase:nth-child(4),
+  deck-stage > [data-deck-active] .skill:nth-child(4),
+  deck-stage > [data-deck-active] .visual:nth-child(4) { animation-delay: 0.64s; }
+
+  deck-stage > [data-deck-active] .deliv:nth-child(5),
+  deck-stage > [data-deck-active] .stack-layer:nth-child(5),
+  deck-stage > [data-deck-active] .metric:nth-child(5),
+  deck-stage > [data-deck-active] .skill:nth-child(5),
+  deck-stage > [data-deck-active] .visual:nth-child(5) { animation-delay: 0.72s; }
+
+  deck-stage > [data-deck-active] .deliv:nth-child(6),
+  deck-stage > [data-deck-active] .metric:nth-child(6),
+  deck-stage > [data-deck-active] .skill:nth-child(6),
+  deck-stage > [data-deck-active] .visual:nth-child(6) { animation-delay: 0.80s; }
+
+  deck-stage > [data-deck-active] .deliv:nth-child(7) { animation-delay: 0.88s; }
+  deck-stage > [data-deck-active] .deliv:nth-child(8) { animation-delay: 0.92s; }
+  deck-stage > [data-deck-active] .deliv:nth-child(9) { animation-delay: 0.96s; }
+  deck-stage > [data-deck-active] .deliv:nth-child(10) { animation-delay: 1.00s; }
+  deck-stage > [data-deck-active] .deliv:nth-child(11) { animation-delay: 1.04s; }
+  deck-stage > [data-deck-active] .deliv:nth-child(12) { animation-delay: 1.08s; }
+
+  /* Decorative footer marks */
+  deck-stage > [data-deck-active] .footer-mark,
+  deck-stage > [data-deck-active] .slide-num,
+  deck-stage > [data-deck-active] .disclaimer {
+    animation: fadeIn 0.6s 0.7s ease-out both;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    deck-stage > [data-deck-active] *,
+    deck-stage > [data-deck-active] {
+      animation: none !important;
+    }
+  }
+
+  /* =================================================================
+     SLIDE 12 — CLOSING
+     ================================================================= */
+  .s12 {
+    background: var(--ink);
+    position: relative;
+  }
+  .s12 .grid-bg { opacity: 1; }
+  .s12::before {
+    content: "";
+    position: absolute;
+    top: -150px;
+    left: -150px;
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(circle, rgba(242, 107, 29, 0.20) 0%, rgba(242, 107, 29, 0) 55%);
+    pointer-events: none;
+  }
+  .s12 .frame {
+    inset: 100px 120px;
+    justify-content: space-between;
+  }
+  .s12-mark {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .s12-mark-glyph {
+    width: 56px; height: 56px;
+    border: 2px solid var(--amber);
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+  .s12-mark-glyph::before {
+    content: "";
+    position: absolute;
+    width: 18px; height: 18px;
+    background: var(--amber);
+    border-radius: 50%;
+    box-shadow: 0 0 24px var(--amber);
+  }
+  .s12-mark-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    color: var(--cream);
+  }
+  .s12-mark-text .sub { color: var(--muted); display: block; font-size: 11px; margin-top: 2px; letter-spacing: 0.18em; }
+
+  .s12-center {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    max-width: 1400px;
+  }
+  .s12-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    color: var(--amber);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .s12-thanks {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 96px;
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: var(--cream);
+    margin: 0;
+  }
+  .s12-thanks em { font-style: normal; color: var(--amber); }
+  .s12-sub {
+    font-size: 26px;
+    color: var(--muted);
+    line-height: 1.5;
+    font-weight: 300;
+    max-width: 1100px;
+  }
+
+  .s12-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 60px;
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+  }
+  .s12-footer-block { display: flex; flex-direction: column; gap: 10px; }
+  .s12-footer-block .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted-2);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .s12-footer-block .value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    color: var(--cream);
+    line-height: 1.3;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .s12-footer-block .value.accent { color: var(--amber); }
+  .s12-footer-block .value .ph {
+    color: var(--muted-2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+  }
+
+</style>
+</head>
+<body>
+
+<deck-stage>
+
+  <!-- ====================================================================
+       SLIDE 01 — TITLE
+       ==================================================================== -->
+  <section class="s1" data-screen-label="01 Title">
+    <div class="grid-bg"></div>
+
+    <div class="s1-top">
+      <div class="s1-mark">
+        <div class="s1-mark-glyph"></div>
+        <div class="s1-mark-text">
+          ENDERBY GAS, INC.
+          <span class="sub">PORTFOLIO ENGAGEMENT · MAY 2026</span>
+        </div>
+      </div>
+      <div class="s1-meta">
+        <div><span class="label">Case Study</span></div>
+        <div>AI Operations &amp; Enablement</div>
+        <div>Three-Workstream Modernization</div>
+      </div>
+    </div>
+
+    <div class="s1-center">
+      <div class="s1-eyebrow">[ AI OPS PORTFOLIO · CASE STUDY ]</div>
+      <h1 class="s1-title">From legacy<br/>distribution to<br/><em>AI-enabled operations.</em></h1>
+      <div class="s1-sub">A three-workstream modernization of an 80-year-old, $7M propane distributor — without disrupting the trust that built it.</div>
+    </div>
+
+    <div class="s1-bottom">
+      <div class="s1-author">
+        <div class="name">Brianna Bates</div>
+        <div class="role">AI OPERATIONS · ENABLEMENT</div>
+      </div>
+      <div class="s1-tag">
+        ENDERBY GAS, INC. · GAINESVILLE, TX<br/>
+        ~20,000 CUSTOMERS · $7M ARR · EST. 1945
+      </div>
+    </div>
+
+    <div class="disclaimer">All data shown is simulated or based on industry benchmarks. No proprietary records were used. Engagement conducted with permission.</div>
+  </section>
+
+
+  <!-- ====================================================================
+       SLIDE 02 — PROJECT OVERVIEW
+       ==================================================================== -->
+  <section class="s2 slide-paper" data-screen-label="02 Overview">
+    <div class="grid-bg-light"></div>
+    <div class="frame">
+      <div class="eyebrow-muted">01 / OVERVIEW</div>
+      <h1 class="s2-title">An 80-year-old propane distributor<br/>meets <em>full-stack AI operations.</em></h1>
+
+      <div class="s2-body">
+        <aside class="s2-snapshot">
+          <div class="s2-snap-label">CLIENT SNAPSHOT</div>
+          <div class="s2-snap-name">Enderby Gas, Inc.</div>
+          <div class="s2-snap-tagline">Propane distribution · Gainesville, TX</div>
+          <div class="s2-snap-divider"></div>
+          <div class="s2-snap-row"><span class="k">Founded</span><span class="v accent">1945</span></div>
+          <div class="s2-snap-row"><span class="k">Revenue</span><span class="v">$7M ARR</span></div>
+          <div class="s2-snap-row"><span class="k">Customers</span><span class="v">~20,000</span></div>
+          <div class="s2-snap-row"><span class="k">Team</span><span class="v">&lt;25 staff</span></div>
+          <div class="s2-snap-row"><span class="k">Ecosystem</span><span class="v">Google Workspace</span></div>
+        </aside>
+
+        <div class="s2-pillars">
+          <div class="pillar">
+            <div class="pillar-num">PILLAR 01</div>
+            <span class="pillar-stage acquire">ACQUIRE</span>
+            <div class="pillar-title">Customer Onboarding Redesign</div>
+            <div class="pillar-desc">A zero-touch digital intake pipeline replacing two-to-four week phone-based onboarding with automated record creation, AI-drafted confirmation, and live calendar scheduling.</div>
+            <div class="pillar-tools">Tally · Make.com · Sheets<br/>Gmail · Calendar · Sites</div>
+          </div>
+
+          <div class="pillar">
+            <div class="pillar-num">PILLAR 02</div>
+            <span class="pillar-stage retain">RETAIN</span>
+            <div class="pillar-title">Institutional Knowledge Capture</div>
+            <div class="pillar-desc">An AI-ready knowledge hub built on standardized SOPs, anchored by a conversational query layer for new-hire enablement and retiring-workforce continuity.</div>
+            <div class="pillar-tools">8 SOPs · NotebookLM<br/>Gemini Gems · Google Docs</div>
+          </div>
+
+          <div class="pillar">
+            <div class="pillar-num">PILLAR 03</div>
+            <span class="pillar-stage service">SERVICE</span>
+            <div class="pillar-title">AI Receptionist Pilot Spec</div>
+            <div class="pillar-desc">A strategic specification and safety-first architecture for a 24/7 AI phone agent — defining KPIs, system prompts, escalation logic, and the human-handoff contract.</div>
+            <div class="pillar-tools">Pilot Spec · Architecture<br/>Call Routing · KPI Framework</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-mark dark"><span class="dot"></span>ENDERBY GAS · AI OPS PORTFOLIO</div>
+    <div class="slide-num dark">02 / 12</div>
+  </section>
+
+
+  <!-- ====================================================================
+       SLIDE 03 — BUSINESS PROBLEM
+       ==================================================================== -->
+  <section class="s3 slide-dark" data-screen-label="03 Problem">
+    <div class="grid-bg"></div>
+    <div class="frame">
+      <div class="eyebrow">02 / THE PROBLEM</div>
+      <div class="s3-head">
+        <h1 class="s3-title">Three failure points,<br/>one <em>leaky lifecycle.</em></h1>
+        <div class="s3-lede">Every workstream began with a discovery interview and a specific, observable friction point — captured below in the words of the people experiencing it.</div>
+      </div>
+
+      <div class="s3-grid">
+        <div class="problem-card">
+          <div class="problem-header">
+            <div class="problem-stage">ACQUIRE</div>
+            <div class="problem-count">01 / 03</div>
+          </div>
+          <div class="problem-title">Phone-based intake. No visibility.</div>
+          <ul class="problem-list">
+            <li>2–4 week delay between inquiry and install</li>
+            <li>Manual data entry across multiple systems</li>
+            <li>Zero status communication to the customer</li>
+            <li>CSRs trapped fielding "where am I in line" calls</li>
+          </ul>
+          <div class="problem-quote">
+            "I bought a house. Now I'm waiting like I'm in line at the DMV."
+            <span class="who">— Linda M. · new customer · composite persona</span>
+          </div>
+        </div>
+
+        <div class="problem-card">
+          <div class="problem-header">
+            <div class="problem-stage">RETAIN</div>
+            <div class="problem-count">02 / 03</div>
+          </div>
+          <div class="problem-title">80 years of know-how. Two heads.</div>
+          <ul class="problem-list">
+            <li>No documented SOPs for core dispatch tasks</li>
+            <li>Emergency protocols live only in memory</li>
+            <li>Every new-hire question costs senior-staff time</li>
+            <li>Retirement of one key employee = immediate risk</li>
+          </ul>
+          <div class="problem-quote">
+            "Carl knows where everything is. When Carl retires, I don't know what we're gonna do."
+            <span class="who">— Jose R. · field mechanic · composite persona</span>
+          </div>
+        </div>
+
+        <div class="problem-card">
+          <div class="problem-header">
+            <div class="problem-stage">SERVICE</div>
+            <div class="problem-count">03 / 03</div>
+          </div>
+          <div class="problem-title">After-hours calls hit voicemail.</div>
+          <ul class="problem-list">
+            <li>~60 inbound calls/day, half are status checks</li>
+            <li>No structured triage for no-heat emergencies</li>
+            <li>Dispatcher can't dispatch and answer phones</li>
+            <li>Critical safety calls wait until morning</li>
+          </ul>
+          <div class="problem-quote">
+            "I can do this job. I just can't answer the phone and do it at the same time."
+            <span class="who">— James W. · dispatcher · composite persona</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-mark"><span class="dot"></span>ENDERBY GAS · AI OPS PORTFOLIO</div>
+    <div class="slide-num">03 / 12</div>
+  </section>
+
+
+  <!-- ====================================================================
+       SLIDE 04 — PROPOSED SOLUTION
+       ==================================================================== -->
+  <section class="s4 slide-paper" data-screen-label="04 Solution">
+    <div class="grid-bg-light"></div>
+    <div class="frame">
+      <div class="eyebrow-muted">03 / THE APPROACH</div>
+      <h1 class="s4-title">One coordinated AI ops layer<br/>across <em>the entire lifecycle.</em></h1>
+      <div class="s4-lede">Rather than dropping in one tool, the engagement designed three connected workstreams — one per lifecycle stage — that share a single ecosystem and operating model.</div>
+
+      <div class="s4-system">
+        <aside class="s4-lifecycle">
+          <div class="lc-eyebrow">LIFECYCLE MAP</div>
+          <div class="lc-title">Three pillars,<br/>one ecosystem.</div>
+          <div class="lc-stages">
+            <div class="lc-stage a">
+              <span class="dot"></span><span class="stage">Acquire</span>
+              <span class="arrow">›</span>
+              <span class="what">First touch &amp; intake</span>
+            </div>
+            <div class="lc-stage r">
+              <span class="dot"></span><span class="stage">Retain</span>
+              <span class="arrow">›</span>
+              <span class="what">Knowledge &amp; continuity</span>
+            </div>
+            <div class="lc-stage s">
+              <span class="dot"></span><span class="stage">Service</span>
+              <span class="arrow">›</span>
+              <span class="what">Live ops &amp; triage</span>
+            </div>
+          </div>
+        </aside>
+
+        <div class="s4-solutions">
+          <div class="sol a">
+            <div class="sol-mark">P1</div>
+            <div class="sol-title">Zero-Touch Onboarding Pipeline</div>
+            <div class="sol-desc">Tally form → Make.com webhook → parallel writes to Sheets pipeline, Gmail confirmation draft, and Calendar install event. End-to-end automation, human-in-the-loop on outbound comms.</div>
+            <div class="sol-stack">
+              <span class="label">Lifecycle stage</span>
+              ACQUIRE · live build
+            </div>
+          </div>
+          <div class="sol r">
+            <div class="sol-mark">P2</div>
+            <div class="sol-title">Institutional Knowledge Hub</div>
+            <div class="sol-desc">Eight standardized SOPs ingested into NotebookLM and a Gemini Gem with a dispatcher persona. New hires get conversational, source-cited answers in seconds — not 15-minute interruptions.</div>
+            <div class="sol-stack">
+              <span class="label">Lifecycle stage</span>
+              RETAIN · live build
+            </div>
+          </div>
+          <div class="sol s">
+            <div class="sol-mark">P3</div>
+            <div class="sol-title">AI Receptionist Pilot Spec</div>
+            <div class="sol-desc">A safety-first voice-agent architecture: routine billing and tank-level resolution by AI, no-heat triage to dispatch queue, gas-odor calls hard-bypassed to on-call technician.</div>
+            <div class="sol-stack">
+              <span class="label">Lifecycle stage</span>
+              SERVICE · spec &amp; pilot plan
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-mark dark"><span class="dot"></span>ENDERBY GAS · AI OPS PORTFOLIO</div>
+    <div class="slide-num dark">04 / 12</div>
+  </section>
+
+
+  <!-- ====================================================================
+       SLIDE 05 — WORKFLOW / PROCESS MAP
+       ==================================================================== -->
+  <section class="s5 slide-dark" data-screen-label="05 Workflow">
+    <div class="grid-bg"></div>
+    <div class="frame">
+      <div class="eyebrow">04 / PROCESS MAP · PROJECT 01</div>
+      <div class="s5-head">
+        <h1 class="s5-title">Zero-touch onboarding,<br/><em>end to end.</em></h1>
+        <div class="s5-runlabel">
+          <div><span class="k">Live Build Telemetry</span></div>
+          <div><span class="v">May 8, 2026 · 10:32:25 PM CT</span></div>
+          <div><span class="v amber">2 seconds end-to-end</span></div>
+          <div>4 operations · 4 credits · 2.9 KB</div>
+        </div>
+      </div>
+
+      <div class="s5-flow">
+        <div class="flow-layer">
+          <div class="flow-layer-label">Intake<span class="sub">Customer-facing</span></div>
+          <div class="flow-nodes">
+            <div class="flow-node">
+              <div class="tool">Tally.so</div>
+              <div class="action">10-field intake form</div>
+              <div class="detail">Name · Address · Tank size · Property type · Install window · Heat source · Notes</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node" style="max-width: 220px;">
+              <div class="tool">Webhook</div>
+              <div class="action">Instant JSON payload</div>
+              <div class="detail">Triggers Make.com scenario</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-layer">
+          <div class="flow-layer-label">Orchestration<span class="sub">Logic engine</span></div>
+          <div class="flow-nodes">
+            <div class="flow-node">
+              <div class="tool">Make.com</div>
+              <div class="action">Watch responses → parse → fan out</div>
+              <div class="detail">Visual scenario · zero-code · scalable</div>
+            </div>
+            <div class="flow-arrow">⤢</div>
+            <div class="flow-branch">
+              <div class="flow-node">
+                <div class="tool">Branch A · External</div>
+                <div class="action">Gmail draft to customer</div>
+                <div class="detail">Dynamic merge fields · staff reviews &amp; sends</div>
+              </div>
+              <div class="flow-node">
+                <div class="tool">Branch B · Internal</div>
+                <div class="action">Calendar event for ops team</div>
+                <div class="detail">Install window booked · team notified</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-layer">
+          <div class="flow-layer-label">Database<span class="sub">Source of truth</span></div>
+          <div class="flow-nodes">
+            <div class="flow-node">
+              <div class="tool">Google Sheets</div>
+              <div class="action">"Onboarding Pipeline" row created</div>
+              <div class="detail">Universally readable · ops team works directly off the sheet · no new system to learn</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-stats">
+          <div class="flow-stat">
+            <div class="num">2<span class="unit">sec</span></div>
+            <div class="label">End-to-end automation</div>
+          </div>
+          <div class="flow-stat">
+            <div class="num">10<span class="unit">fields</span></div>
+            <div class="label">Captured at intake</div>
+          </div>
+          <div class="flow-stat">
+            <div class="num">0<span class="unit">manual entries</span></div>
+            <div class="label">Staff data entry eliminated</div>
+          </div>
+          <div class="flow-stat">
+            <div class="num">2-4<span class="unit">wk → live</span></div>
+            <div class="label">Onboarding latency replaced</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-mark"><span class="dot"></span>ENDERBY GAS · AI OPS PORTFOLIO</div>
+    <div class="slide-num">05 / 12</div>
+  </section>
+
+
+  <!-- ====================================================================
+       SLIDE 06 — P2: INSTITUTIONAL KNOWLEDGE HUB
+       ==================================================================== -->
+  <section class="sp2 slide-dark" data-screen-label="06 Knowledge Hub">
+    <div class="grid-bg"></div>
+    <div class="frame">
+      <div class="eyebrow">04 / PROJECT 2 · RETAIN</div>
+      <h1 class="sp2-title">Institutional knowledge,<br/><em>searchable in seconds.</em></h1>
+
+      <div class="sp2-body">
+        <div class="sp2-hero">
+          <img src="assets/p2-knowledge-hub.png" alt="Enderby Gas Knowledge Hub and AI Ecosystem infographic" />
+        </div>
+
+        <div class="sp2-right">
+          <div class="sp2-desc">
+            Eight standardized SOPs — covering will-call orders, no-heat triage, DOT pre-checks, auto-fill eligibility, and more — ingested into <strong>NotebookLM</strong> and a <strong>Gemini Gem</strong> with a dispatcher persona. New hires get source-cited answers in seconds instead of 15-minute interruptions.
+          </div>
+
+          <div class="sp2-images">
+            <div class="sp2-img-card">
+              <img src="assets/p2-notebooklm-willcall.png" alt="NotebookLM will-call order Q and A" />
+              <div class="sp2-img-label">
+                <span class="tag">NotebookLM Q&amp;A</span>
+                Will-call order intake
+              </div>
+            </div>
+            <div class="sp2-img-card">
+              <img src="assets/p2-willcall-lifecycle.png" alt="Will-Call order lifecycle guide" />
+              <div class="sp2-img-label">
+                <span class="tag">Infographic</span>
+                Will-Call lifecycle map
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-mark"><span class="dot"></span>ENDERBY GAS · AI OPS PORTFOLIO</div>
+    <div class="slide-num">06 / 12</div>
+  </section>
+
+
+
+  <!-- ====================================================================
+       SLIDE 07 — P3: AI RECEPTIONIST
+       ==================================================================== -->
+  <section class="sp3 slide-paper" data-screen-label="07 AI Receptionist">
+    <div class="grid-bg-light"></div>
+    <div class="frame">
+      <div class="eyebrow-muted">05 / PROJECT 3 · SERVICE</div>
+      <h1 class="sp3-title">A 24/7 AI receptionist,<br/><em>safety-first.</em></h1>
+
+      <div class="sp3-body">
+        <div class="sp3-left">
+          <div class="sp3-desc">
+            A strategic pilot specification for a voice-based AI agent handling routine billing, tank-level, and delivery inquiries — with <strong>hard-coded safety bypass</strong> routing gas-odor calls directly to on-call technicians. Four-lane call routing, system-prompt design, escalation logic, and KPI framework — all pilot-ready.
+          </div>
+
+          <div class="sp3-images">
+            <div class="sp3-img-card">
+              <img src="assets/p3-safety-architecture.png" alt="Safety-first architecture overview" />
+              <div class="sp3-img-label">
+                <span class="tag">Architecture</span>
+                Safety-first overview
+              </div>
+            </div>
+            <div class="sp3-img-card">
+              <img src="assets/p3-call-routing.png" alt="Call routing logic flowchart" />
+              <div class="sp3-img-label">
+                <span class="tag">Appendix D</span>
+                4-lane call routing
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sp3-hero">
+          <img src="assets/p3-receptionist-architecture.png" alt="AI Receptionist architecture diagram" />
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-mark dark"><span class="dot"></span>ENDERBY GAS · AI OPS PORTFOLIO</div>
+    <div class="slide-num dark">07 / 12</div>
+  </section>
+
+  <!-- ====================================================================
+       SLIDE 08 — TOOLS / TECH STACK
+       ==================================================================== -->
+  <section class="s7 slide-dark" data-screen-label="08 Stack">
+    <div class="grid-bg"></div>
+    <div class="frame">
+      <div class="eyebrow">06 / TOOLS &amp; TECHNOLOGY</div>
+      <h1 class="s7-title">A deliberately lean,<br/><em>free-tier stack.</em></h1>
+      <div class="s7-lede">Enderby Gas has no IT department. Every tool selected here is either free-tier or low-cost, runs in the Google Workspace ecosystem they already operate in, and is maintainable by a non-technical operator.</div>
+
+      <div class="stack">
+        <div class="stack-layer">
+          <div class="layer-name">Intake Layer<span class="num">L1</span></div>
+          <div class="stack-tools">
+            <div class="stack-tool"><span class="name">Tally.so</span><span class="role">10-field form · webhook</span></div>
+          </div>
+          <div class="stack-cost"><span class="v">FREE TIER</span><br/>No setup cost</div>
+        </div>
+
+        <div class="stack-layer">
+          <div class="layer-name">Orchestration<span class="num">L2</span></div>
+          <div class="stack-tools">
+            <div class="stack-tool"><span class="name">Make.com</span><span class="role">Visual scenarios · webhooks</span></div>
+          </div>
+          <div class="stack-cost"><span class="v">FREE TIER</span><br/>~$0 at current vol.</div>
+        </div>
+
+        <div class="stack-layer">
+          <div class="layer-name">Database &amp; Comms<span class="num">L3</span></div>
+          <div class="stack-tools">
+            <div class="stack-tool"><span class="name">Google Sheets</span><span class="role">Pipeline source of truth</span></div>
+            <div class="stack-tool"><span class="name">Gmail</span><span class="role">Confirmation drafts</span></div>
+            <div class="stack-tool"><span class="name">Calendar</span><span class="role">Install scheduling</span></div>
+            <div class="stack-tool"><span class="name">Sites</span><span class="role">Status portal</span></div>
+          </div>
+          <div class="stack-cost"><span class="v">INCLUDED</span><br/>Existing Workspace</div>
+        </div>
+
+        <div class="stack-layer">
+          <div class="layer-name">AI &amp; Knowledge<span class="num">L4</span></div>
+          <div class="stack-tools">
+            <div class="stack-tool"><span class="name">NotebookLM</span><span class="role">Source-cited Q&amp;A</span></div>
+            <div class="stack-tool"><span class="name">Gemini Gems</span><span class="role">Dispatcher persona</span></div>
+            <div class="stack-tool"><span class="name">Google Docs</span><span class="role">SOP authoring</span></div>
+          </div>
+          <div class="stack-cost"><span class="v">FREE TIER</span><br/>Google AI suite</div>
+        </div>
+
+        <div class="stack-layer">
+          <div class="layer-name">Walkthrough &amp; Demo<span class="num">L5</span></div>
+          <div class="stack-tools">
+            <div class="stack-tool"><span class="name">Loom</span><span class="role">Recorded walkthroughs</span></div>
+            <div class="stack-tool"><span class="name">Canva</span><span class="role">Infographics &amp; posters</span></div>
+            <div class="stack-tool"><span class="name">Whimsical</span><span class="role">Workflow diagrams</span></div>
+          </div>
+          <div class="stack-cost"><span class="v">FREE TIER</span><br/>Asset production</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-mark"><span class="dot"></span>ENDERBY GAS · AI OPS PORTFOLIO</div>
+    <div class="slide-num">09 / 12</div>
+  </section>
+
+
+  <!-- ====================================================================
+       SLIDE 10 — BUSINESS IMPACT
+       ==================================================================== -->
+  <section class="s8 slide-paper" data-screen-label="09 Impact">
+    <div class="grid-bg-light"></div>
+    <div class="frame">
+      <div class="eyebrow-muted">07 / PROJECTED IMPACT</div>
+      <h1 class="s8-title">Expected outcomes,<br/><em>not measured results.</em></h1>
+      <div class="s8-disclaimer">PROJECTIONS BASED ON SYSTEM DESIGN + PROPANE-INDUSTRY BENCHMARKS · NO PROPRIETARY DATA</div>
+
+      <div class="s8-metrics">
+        <div class="metric">
+          <span class="metric-stage a">ACQUIRE</span>
+          <div class="metric-value">2–4 wk <span class="arrow">→</span> 2s</div>
+          <div class="metric-label">End-to-end onboarding latency</div>
+          <div class="metric-desc">From phone-based intake spanning weeks to a fully automated, logged, and scheduled pipeline in seconds of system time.</div>
+          <div class="metric-source">SOURCE · LIVE BUILD TELEMETRY</div>
+        </div>
+
+        <div class="metric">
+          <span class="metric-stage a">ACQUIRE</span>
+          <div class="metric-value">0<span class="unit">manual entries</span></div>
+          <div class="metric-label">CSR data entry per submission</div>
+          <div class="metric-desc">Every record is system-generated from the intake form. CSRs recover bandwidth previously spent on copy-paste and status-check calls.</div>
+          <div class="metric-source">SOURCE · WORKFLOW DESIGN</div>
+        </div>
+
+        <div class="metric">
+          <span class="metric-stage r">RETAIN</span>
+          <div class="metric-value">~15<span class="unit">min/q</span></div>
+          <div class="metric-label">Senior-staff time per new-hire Q</div>
+          <div class="metric-desc">Today, every new-hire question is 15 minutes a senior employee isn't dispatching. NotebookLM returns the same answer in seconds, with citations.</div>
+          <div class="metric-source">SOURCE · OPS BENCHMARK · ENGAGEMENT</div>
+        </div>
+
+        <div class="metric">
+          <span class="metric-stage r">RETAIN</span>
+          <div class="metric-value">6 mo <span class="arrow">→</span> faster</div>
+          <div class="metric-label">New-hire ramp to independence</div>
+          <div class="metric-desc">SOPs plus a conversational query layer compress the time a new dispatcher needs to handle calls unsupervised — modeled, not measured.</div>
+          <div class="metric-source">SOURCE · STRUCTURE-DRIVEN MODEL</div>
+        </div>
+
+        <div class="metric">
+          <span class="metric-stage s">SERVICE</span>
+          <div class="metric-value">50<span class="unit">% target</span></div>
+          <div class="metric-label">Reduction in missed after-hours</div>
+          <div class="metric-desc">Pilot success metric for the AI receptionist: capture previously lost after-hours volume, with hard bypass to on-call for safety calls.</div>
+          <div class="metric-source">SOURCE · PILOT SPEC TARGET</div>
+        </div>
+
+        <div class="metric">
+          <span class="metric-stage s">SERVICE</span>
+          <div class="metric-value">60<span class="unit">% target</span></div>
+          <div class="metric-label">Routine call resolution by AI</div>
+          <div class="metric-desc">Billing balances, tank levels, delivery status — resolved without dispatcher interruption. Manual triage and gas-odor calls always escalate to humans.</div>
+          <div class="metric-source">SOURCE · PILOT SPEC TARGET</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-mark dark"><span class="dot"></span>ENDERBY GAS · AI OPS PORTFOLIO</div>
+    <div class="slide-num dark">08 / 12</div>
+  </section>
+
+
+  <!-- ====================================================================
+       SLIDE 10 — IMPLEMENTATION ROADMAP
+       ==================================================================== -->
+  <section class="s9 slide-dark" data-screen-label="10 Roadmap">
+    <div class="grid-bg"></div>
+    <div class="frame">
+      <div class="eyebrow">08 / IMPLEMENTATION ROADMAP</div>
+      <h1 class="s9-title">From live build to<br/><em>full lifecycle coverage.</em></h1>
+      <div class="s9-lede">A four-phase rollout sequenced so each phase produces standalone operational value before the next begins.</div>
+
+      <div class="roadmap">
+        <div class="phase live">
+          <div class="phase-dot"></div>
+          <div class="phase-num">PHASE 01</div>
+          <div class="phase-window">MAY 2026 · LIVE</div>
+          <div class="phase-title">Onboarding Pipeline</div>
+          <span class="phase-status">SHIPPED</span>
+          <ul class="phase-list">
+            <li>Tally form deployed</li>
+            <li>Make scenario running</li>
+            <li>Sheets pipeline active</li>
+            <li>Live telemetry: 2-sec runs</li>
+          </ul>
+        </div>
+
+        <div class="phase next">
+          <div class="phase-dot"></div>
+          <div class="phase-num">PHASE 02</div>
+          <div class="phase-window">JUN — JUL 2026</div>
+          <div class="phase-title">Knowledge Hub Rollout</div>
+          <span class="phase-status">NEXT</span>
+          <ul class="phase-list">
+            <li>NotebookLM team access</li>
+            <li>Gemini Gem provisioning</li>
+            <li>New-hire training on hub</li>
+            <li>SOP version-control plan</li>
+          </ul>
+        </div>
+
+        <div class="phase future">
+          <div class="phase-dot"></div>
+          <div class="phase-num">PHASE 03</div>
+          <div class="phase-window">AUG — SEP 2026</div>
+          <div class="phase-title">AI Receptionist Pilot</div>
+          <span class="phase-status">PLANNED</span>
+          <ul class="phase-list">
+            <li>2-week limited-hours pilot</li>
+            <li>Billing + delivery lanes only</li>
+            <li>Safety bypass guard-railed</li>
+            <li>KPI capture &amp; review</li>
+          </ul>
+        </div>
+
+        <div class="phase future">
+          <div class="phase-dot"></div>
+          <div class="phase-num">PHASE 04</div>
+          <div class="phase-window">Q4 2026 +</div>
+          <div class="phase-title">Expansion</div>
+          <span class="phase-status">FUTURE</span>
+          <ul class="phase-list">
+            <li>Web chat + SMS channels</li>
+            <li>Additional ops automations</li>
+            <li>SOP library to 12+ docs</li>
+            <li>Cargas ERP integration</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-mark"><span class="dot"></span>ENDERBY GAS · AI OPS PORTFOLIO</div>
+    <div class="slide-num">10 / 12</div>
+  </section>
+
+
+  <!-- ====================================================================
+       SLIDE 11 — PORTFOLIO VALUE / SKILLS
+       ==================================================================== -->
+  <section class="s10 slide-paper" data-screen-label="11 Skills">
+    <div class="grid-bg-light"></div>
+    <div class="frame">
+      <div class="eyebrow-muted">09 / WHAT THIS DEMONSTRATES</div>
+      <h1 class="s10-title">Six skills, one engagement —<br/>shipped, not <em>theorized.</em></h1>
+
+      <div class="s10-skills">
+        <div class="skill">
+          <div class="skill-num">01</div>
+          <div class="skill-body">
+            <div class="skill-title">Operational discovery in legacy enterprises</div>
+            <div class="skill-desc">Diagnosing high-friction processes across Acquire/Retain/Service without disrupting existing trust and workflows.</div>
+          </div>
+        </div>
+
+        <div class="skill">
+          <div class="skill-num">02</div>
+          <div class="skill-body">
+            <div class="skill-title">AI tool integration into Google Workspace</div>
+            <div class="skill-desc">NotebookLM, Gemini Gems, Make.com — wired into Sheets, Gmail, Calendar without ripping out what's working.</div>
+          </div>
+        </div>
+
+        <div class="skill">
+          <div class="skill-num">03</div>
+          <div class="skill-body">
+            <div class="skill-title">Working automation builds, not just decks</div>
+            <div class="skill-desc">Live Make.com scenario with 2-second telemetry. Real Tally form. Real Calendar events. End-to-end traceable.</div>
+          </div>
+        </div>
+
+        <div class="skill">
+          <div class="skill-num">04</div>
+          <div class="skill-body">
+            <div class="skill-title">SOP authorship &amp; knowledge management</div>
+            <div class="skill-desc">Eight production-grade SOPs with QA audit questions, failure modes, and escalation matrices — written for operators.</div>
+          </div>
+        </div>
+
+        <div class="skill">
+          <div class="skill-num">05</div>
+          <div class="skill-body">
+            <div class="skill-title">Voice-agent specification &amp; safety design</div>
+            <div class="skill-desc">System prompt, allowed/prohibited tasks, four-lane routing, hard-coded safety bypass — pilot-ready scope.</div>
+          </div>
+        </div>
+
+        <div class="skill">
+          <div class="skill-num">06</div>
+          <div class="skill-body">
+            <div class="skill-title">Multi-register communication</div>
+            <div class="skill-desc">Same engagement told three ways: technical spec, hiring-manager summary, portfolio narrative — audience-aware.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-mark dark"><span class="dot"></span>ENDERBY GAS · AI OPS PORTFOLIO</div>
+    <div class="slide-num dark">10 / 12</div>
+  </section>
+
+
+
+  <!-- ====================================================================
+       SLIDE 12 — CLOSING / CONTACT
+       ==================================================================== -->
+  <section class="s12" data-screen-label="12 Closing">
+    <div class="grid-bg"></div>
+    <div class="frame">
+      <div class="s12-mark">
+        <div class="s12-mark-glyph"></div>
+        <div class="s12-mark-text">
+          ENDERBY GAS, INC.
+          <span class="sub">PORTFOLIO ENGAGEMENT · MAY 2026</span>
+        </div>
+      </div>
+
+      <div class="s12-center">
+        <div class="s12-eyebrow">[ END OF CASE STUDY · 12 / 12 ]</div>
+        <h1 class="s12-thanks">Let's build the<br/>next <em>operations layer.</em></h1>
+        <div class="s12-sub">
+          The Enderby engagement is one of three in active portfolio. Full case studies, SOPs, architecture diagrams, and the live Make.com build are available on request.
+        </div>
+      </div>
+
+      <div class="s12-footer">
+        <div class="s12-footer-block">
+          <div class="label">Prepared by</div>
+          <div class="value">Brianna Bates</div>
+          <div class="value accent" style="font-size: 16px; letter-spacing: 0.12em; font-family: 'JetBrains Mono', monospace; text-transform: uppercase;">AI Operations · Enablement</div>
+        </div>
+        <div class="s12-footer-block">
+          <div class="label">Contact</div>
+          <div class="value"><span class="ph">[ your.email@domain ]</span></div>
+          <div class="value"><span class="ph">[ linkedin.com/in/… ]</span></div>
+        </div>
+        <div class="s12-footer-block">
+          <div class="label">Portfolio</div>
+          <div class="value"><span class="ph">[ portfolio URL ]</span></div>
+          <div class="value" style="font-size: 14px; color: var(--muted-2); font-family: 'JetBrains Mono', monospace; letter-spacing: 0.08em;">Engagement materials available on request</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="disclaimer">All data shown is simulated or based on industry benchmarks. No proprietary records were used. Engagement conducted with permission.</div>
+  </section>
+
+</deck-stage>
+
+<script src="deck-stage.js"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="tweaks-app.jsx"></script>
+</body>
+</html>
